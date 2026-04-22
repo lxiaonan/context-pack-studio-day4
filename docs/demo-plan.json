@@ -1,0 +1,30 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1080
+  },
+  "initialWaitMs": 1200,
+  "steps": [
+    {
+      "waitMs": 800
+    },
+    {
+      "click": {
+        "selector": "#nextToCompare"
+      },
+      "waitMs": 900
+    },
+    {
+      "click": {
+        "selector": "#nextToHistory"
+      },
+      "waitMs": 900
+    },
+    {
+      "click": {
+        "selector": "#langToggle"
+      },
+      "waitMs": 900
+    }
+  ]
+}

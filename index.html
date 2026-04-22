@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Context Pack Studio</title>
+    <meta
+      name="description"
+      content="A bilingual local-first workspace for turning vague AI coding requests into structured context packs, token-aware specs, and handoff checklists."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="page-shell">
+      <header class="hero card">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="eyebrow">Vibe Coding Context Studio</p>
+          <h1 data-i18n="heroTitle">把模糊需求压缩成可执行的上下文交付包</h1>
+          <p class="hero-text" data-i18n="heroText">
+            面向 AI 编程和产品需求沟通的本地优先工作台。它会帮你整理输入、补齐缺口、比较 token 成本，并生成适合交给智能体的分层文档。
+          </p>
+          <div class="hero-chips">
+            <span class="pill" data-i18n="chipOne">多步骤工作流</span>
+            <span class="pill" data-i18n="chipTwo">分层上下文打包</span>
+            <span class="pill" data-i18n="chipThree">历史与导出</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="sampleBtn" class="button accent" data-i18n="sampleBtn">加载示例</button>
+          <button id="clearBtn" class="button ghost" data-i18n="clearBtn">清空当前</button>
+          <button id="langToggle" class="button ghost">EN</button>
+        </div>
+      </header>
+
+      <section class="topbar">
+        <div class="metric card">
+          <span class="metric-label" data-i18n="scoreLabel">完整度</span>
+          <strong id="scoreValue">0%</strong>
+          <small id="scoreHint" data-i18n="scoreHint">还需要更多上下文</small>
+        </div>
+        <div class="metric card">
+          <span class="metric-label" data-i18n="tokenLabel">推荐 Token 包</span>
+          <strong id="tokenValue">0</strong>
+          <small id="tokenHint" data-i18n="tokenHint">先补齐输入再生成</small>
+        </div>
+        <div class="metric card">
+          <span class="metric-label" data-i18n="historyLabel">已保存快照</span>
+          <strong id="historyValue">0</strong>
+          <small id="historyHint" data-i18n="historyHint">用于对比与回滚</small>
+        </div>
+      </section>
+
+      <nav class="stepper card" id="stepper"></nav>
+
+      <main class="workspace">
+        <section class="main-column">
+          <article class="card step-panel" data-step-panel="0">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker" data-i18n="intakeKicker">Step 1</p>
+                <h2 data-i18n="intakeTitle">需求录入与边界定义</h2>
+              </div>
+              <button id="nextFromIntake" class="button accent" data-i18n="toStructure">生成结构草稿</button>
+            </div>
+
+            <div class="form-grid">
+              <label class="field">
+                <span data-i18n="titleLabel">项目名称</span>
+                <input id="projectTitle" type="text" />
+              </label>
+              <label class="field">
+                <span data-i18n="audienceLabel">目标人群</span>
+                <input id="audience" type="text" />
+              </label>
+              <label class="field">
+                <span data-i18n="typeLabel">项目类型</span>
+                <select id="projectType"></select>
+              </label>
+              <label class="field">
+                <span data-i18n="successLabel">成功指标</span>
+                <input id="successMetric" type="text" />
+              </label>
+            </div>
+
+            <label class="field full">
+              <span data-i18n="goalLabel">核心目标</span>
+              <textarea id="goal" rows="2"></textarea>
+            </label>
+
+            <label class="field full">
+              <span data-i18n="notesLabel">原始需求 / 会议纪要 / 灵感碎片</span>
+              <textarea id="rawNotes" rows="7"></textarea>
+            </label>
+
+            <div class="field full">
+              <span data-i18n="mustHaveLabel">关键模块</span>
+              <div id="mustHaveOptions" class="chip-grid"></div>
+            </div>
+
+            <div class="form-grid compact">
+              <label class="field">
+                <span data-i18n="urgencyLabel">交付压力</span>
+                <input id="urgency" type="range" min="1" max="5" />
+                <small id="urgencyValue"></small>
+              </label>
+              <label class="field">
+                <span data-i18n="riskLabel">风险容忍度</span>
+                <input id="riskTolerance" type="range" min="1" max="5" />
+                <small id="riskValue"></small>
+              </label>
+            </div>
+
+            <div class="constraint-block">
+              <label class="field full">
+                <span data-i18n="constraintLabel">约束条件</span>
+                <div class="tag-row">
+                  <input id="constraintInput" type="text" />
+                  <button id="addConstraintBtn" class="button ghost" data-i18n="addConstraint">添加约束</button>
+                </div>
+              </label>
+              <div id="constraintTags" class="tag-list"></div>
+            </div>
+          </article>
+
+          <article class="card step-panel hidden" data-step-panel="1">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker" data-i18n="structureKicker">Step 2</p>
+                <h2 data-i18n="structureTitle">分层上下文包</h2>
+              </div>
+              <div class="inline-actions">
+                <button id="refreshPackBtn" class="button ghost" data-i18n="refreshPack">从录入重新生成</button>
+                <button id="nextToCompare" class="button accent" data-i18n="toCompare">查看策略比较</button>
+              </div>
+            </div>
+
+            <div class="preset-row" id="presetRow"></div>
+
+            <div class="pack-grid">
+              <label class="field">
+                <span data-i18n="missionLayer">使命简报</span>
+                <textarea id="missionLayer" rows="7"></textarea>
+              </label>
+              <label class="field">
+                <span data-i18n="moduleLayer">模块地图</span>
+                <textarea id="moduleLayer" rows="7"></textarea>
+              </label>
+              <label class="field">
+                <span data-i18n="qaLayer">验收清单</span>
+                <textarea id="qaLayer" rows="8"></textarea>
+              </label>
+              <label class="field">
+                <span data-i18n="agentLayer">智能体交接说明</span>
+                <textarea id="agentLayer" rows="8"></textarea>
+              </label>
+            </div>
+          </article>
+
+          <article class="card step-panel hidden" data-step-panel="2">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker" data-i18n="compareKicker">Step 3</p>
+                <h2 data-i18n="compareTitle">策略比较与缺口诊断</h2>
+              </div>
+              <button id="nextToHistory" class="button accent" data-i18n="toHistory">进入历史与导出</button>
+            </div>
+
+            <div id="presetCards" class="strategy-grid"></div>
+
+            <div class="diagnostic-grid">
+              <section class="sub-card">
+                <h3 data-i18n="missingTitle">待补信息</h3>
+                <ul id="missingList" class="bullet-list"></ul>
+              </section>
+              <section class="sub-card">
+                <h3 data-i18n="riskMatrixTitle">交付风险矩阵</h3>
+                <div id="riskMatrix" class="risk-matrix"></div>
+              </section>
+            </div>
+          </article>
+
+          <article class="card step-panel hidden" data-step-panel="3">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker" data-i18n="historyKicker">Step 4</p>
+                <h2 data-i18n="historyTitle">版本历史、对比与导出</h2>
+              </div>
+              <div class="inline-actions">
+                <button id="saveSnapshotBtn" class="button accent" data-i18n="saveSnapshot">保存快照</button>
+                <button id="copyPackBtn" class="button ghost" data-i18n="copyPack">复制 Markdown</button>
+              </div>
+            </div>
+
+            <div class="export-row">
+              <button id="exportMarkdownBtn" class="button ghost" data-i18n="exportMarkdown">导出 Markdown</button>
+              <button id="exportJsonBtn" class="button ghost" data-i18n="exportJson">导出 JSON</button>
+              <button id="importJsonBtn" class="button ghost" data-i18n="importJson">导入 JSON</button>
+              <input id="importJsonInput" type="file" accept=".json" hidden />
+            </div>
+
+            <div class="history-layout">
+              <div class="history-list-wrap">
+                <h3 data-i18n="historyListTitle">已保存快照</h3>
+                <div id="historyList" class="history-list"></div>
+              </div>
+              <div class="history-compare">
+                <h3 data-i18n="compareSnapshotTitle">快照对比</h3>
+                <div id="snapshotCompare" class="compare-card"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <aside class="side-column">
+          <section class="card preview-card">
+            <div class="section-head compact-head">
+              <div>
+                <p class="section-kicker" data-i18n="previewKicker">Live Output</p>
+                <h2 data-i18n="previewTitle">交付包预览</h2>
+              </div>
+            </div>
+            <pre id="packPreview" class="pack-preview"></pre>
+          </section>
+
+          <section class="card summary-card">
+            <h3 data-i18n="signalTitle">上下文信号</h3>
+            <div id="signalBars" class="signal-bars"></div>
+          </section>
+
+          <section class="card summary-card">
+            <h3 data-i18n="insightTitle">即时建议</h3>
+            <ul id="insightList" class="bullet-list"></ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
