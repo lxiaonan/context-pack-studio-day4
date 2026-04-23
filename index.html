@@ -50,6 +50,11 @@
           <strong id="historyValue">0</strong>
           <small id="historyHint" data-i18n="historyHint">用于对比与回滚</small>
         </div>
+        <div class="metric card">
+          <span class="metric-label" data-i18n="questionLabel">待澄清问题</span>
+          <strong id="questionValue">0</strong>
+          <small id="questionHint" data-i18n="questionHint">自动从风险和缺口中提炼</small>
+        </div>
       </section>
 
       <nav class="stepper card" id="stepper"></nav>
@@ -136,11 +141,11 @@
               </div>
             </div>
 
-            <div class="preset-row" id="presetRow"></div>
+              <div class="preset-row" id="presetRow"></div>
 
-            <div class="pack-grid">
-              <label class="field">
-                <span data-i18n="missionLayer">使命简报</span>
+              <div class="pack-grid">
+                <label class="field">
+                  <span data-i18n="missionLayer">使命简报</span>
                 <textarea id="missionLayer" rows="7"></textarea>
               </label>
               <label class="field">
@@ -151,12 +156,20 @@
                 <span data-i18n="qaLayer">验收清单</span>
                 <textarea id="qaLayer" rows="8"></textarea>
               </label>
-              <label class="field">
-                <span data-i18n="agentLayer">智能体交接说明</span>
-                <textarea id="agentLayer" rows="8"></textarea>
-              </label>
-            </div>
-          </article>
+                <label class="field">
+                  <span data-i18n="agentLayer">智能体交接说明</span>
+                  <textarea id="agentLayer" rows="8"></textarea>
+                </label>
+                <label class="field">
+                  <span data-i18n="executionLayer">执行路线图</span>
+                  <textarea id="executionLayer" rows="8"></textarea>
+                </label>
+                <label class="field">
+                  <span data-i18n="questionLayer">待澄清问题</span>
+                  <textarea id="questionLayer" rows="8"></textarea>
+                </label>
+              </div>
+            </article>
 
           <article class="card step-panel hidden" data-step-panel="2">
             <div class="section-head">
@@ -177,6 +190,17 @@
               <section class="sub-card">
                 <h3 data-i18n="riskMatrixTitle">交付风险矩阵</h3>
                 <div id="riskMatrix" class="risk-matrix"></div>
+              </section>
+            </div>
+
+            <div class="diagnostic-grid">
+              <section class="sub-card">
+                <h3 data-i18n="roadmapTitle">自动执行路线图</h3>
+                <div id="roadmapList" class="list-stack"></div>
+              </section>
+              <section class="sub-card">
+                <h3 data-i18n="channelTitle">交接通道</h3>
+                <div id="channelList" class="list-stack"></div>
               </section>
             </div>
           </article>
@@ -227,6 +251,11 @@
           <section class="card summary-card">
             <h3 data-i18n="signalTitle">上下文信号</h3>
             <div id="signalBars" class="signal-bars"></div>
+          </section>
+
+          <section class="card summary-card">
+            <h3 data-i18n="detectedTitle">自动识别信号</h3>
+            <div id="detectedSignals" class="list-stack"></div>
           </section>
 
           <section class="card summary-card">

@@ -319,6 +319,7 @@ select {
 textarea {
   resize: vertical;
   min-height: 120px;
+  max-height: 360px;
 }
 
 input[type="range"] {
@@ -381,19 +382,28 @@ input[type="range"] {
   gap: 12px;
 }
 
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .risk-item,
 .signal-item,
 .history-item,
-.compare-card {
+.compare-card,
+.list-stack article {
   border-radius: var(--radius-lg);
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   padding: 14px 16px;
+  overflow-wrap: anywhere;
 }
 
 .risk-item header,
 .signal-item header,
-.history-item header {
+.history-item header,
+.list-stack article header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -419,6 +429,8 @@ input[type="range"] {
 .pack-preview {
   margin: 0;
   min-height: 640px;
+  max-height: 760px;
+  overflow: auto;
   padding: 18px;
   border-radius: 22px;
   background: rgba(0, 0, 0, 0.24);

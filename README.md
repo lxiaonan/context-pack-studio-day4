@@ -12,6 +12,7 @@ Context Pack Studio 是一个面向 AI 编程、Vibe Coding 和需求交接场�
 
 - 把“需求澄清 + 文档分层 + token 预算”合并为一个连续工作流，而不是分散在多个文档和聊天窗口里。
 - 提供 Lean / Balanced / Full 三种上下文包策略，方便在“速度、清晰度、token 成本”之间做取舍。
+- 现在会从原始需求里自动提炼执行路线图、待澄清问题和交接通道，不再只是静态文档编辑器。
 - 内置快照与对比能力，适合多轮迭代、多智能体协作和中途回滚。
 
 ### 灵感来源
@@ -32,8 +33,9 @@ Context Pack Studio 是一个面向 AI 编程、Vibe Coding 和需求交接场�
 ### 功能
 
 - 多步骤需求录入：填写项目目标、人群、成功指标、原始需求、关键模块和约束条件。
-- 分层上下文打包：自动生成使命简报、模块地图、验收清单和智能体交接说明，并允许继续手动编辑。
+- 分层上下文打包：自动生成使命简报、模块地图、验收清单、智能体交接说明、执行路线图和待澄清问题，并允许继续手动编辑。
 - 策略比较与诊断：比较 Lean / Balanced / Full 三种上下文包的 token 估算、缺口和交付风险。
+- 自动识别原始需求里的技术栈、文件路径和时间信号，帮助更快进入执行。
 - 历史与导出：保存快照、对比历史版本、复制 Markdown、导出 JSON、导入旧包继续迭代。
 - 中英文切换：界面内置可见的双语切换按钮。
 
@@ -65,6 +67,7 @@ It is not a thin prompt box. It is a fuller workflow product that covers intake,
 
 - It merges requirement clarification, layered documentation, and token budgeting into one continuous workflow.
 - It offers Lean / Balanced / Full context-pack strategies so users can trade off speed, clarity, and token cost deliberately.
+- It now extracts execution roadmaps, open questions, and handoff channels from the raw notes so the product is more actionable.
 - It includes snapshot compare for iteration, rollback, and multi-agent collaboration.
 
 ### Inspiration Sources
@@ -85,8 +88,9 @@ These same-day discussions point to the same problem: specs get longer, context 
 ### Features
 
 - Multi-step intake for project goal, audience, success metric, raw notes, modules, and constraints.
-- Layered context-pack generation for a mission brief, module map, QA checklist, and agent handoff notes.
+- Layered context-pack generation for a mission brief, module map, QA checklist, agent handoff notes, execution roadmap, and open questions.
 - Strategy compare for Lean / Balanced / Full packs with token estimates, missing-info checks, and risk visuals.
+- Detects useful signals from raw notes such as stack hints, file paths, and timeline clues.
 - History and export with snapshots, compare, Markdown copy, JSON export, and JSON import.
 - Visible Chinese / English language toggle inside the product UI.
 

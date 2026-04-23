@@ -17,6 +17,8 @@ const i18n = {
     tokenHint: "先补齐输入再生成",
     historyLabel: "已保存快照",
     historyHint: "用于对比与回滚",
+    questionLabel: "待澄清问题",
+    questionHint: "自动从风险和缺口中提炼",
     intakeKicker: "Step 1",
     intakeTitle: "需求录入与边界定义",
     toStructure: "生成结构草稿",
@@ -39,11 +41,15 @@ const i18n = {
     moduleLayer: "模块地图",
     qaLayer: "验收清单",
     agentLayer: "智能体交接说明",
+    executionLayer: "执行路线图",
+    questionLayer: "待澄清问题",
     compareKicker: "Step 3",
     compareTitle: "策略比较与缺口诊断",
     toHistory: "进入历史与导出",
     missingTitle: "待补信息",
     riskMatrixTitle: "交付风险矩阵",
+    roadmapTitle: "自动执行路线图",
+    channelTitle: "交接通道",
     historyKicker: "Step 4",
     historyTitle: "版本历史、对比与导出",
     saveSnapshot: "保存快照",
@@ -56,6 +62,7 @@ const i18n = {
     previewKicker: "Live Output",
     previewTitle: "交付包预览",
     signalTitle: "上下文信号",
+    detectedTitle: "自动识别信号",
     insightTitle: "即时建议",
     steps: [
       { title: "录入", detail: "输入目标、约束和原始想法" },
@@ -101,6 +108,10 @@ const i18n = {
       "灵感来自今天社区里关于 AI 编程文档结构、token 成本和交接效率的讨论。",
       "这个工具把需求澄清、分层文档和 token 预算放进了一个界面里。",
     ],
+    channelBuilder: "执行智能体",
+    channelReviewer: "审查智能体",
+    channelOperator: "交付负责人",
+    noDetectedSignals: "原始需求里还没有明显信号，建议补充技术栈、文件范围或交付时间。",
   },
   en: {
     eyebrow: "Vibe Coding Context Studio",
@@ -118,6 +129,8 @@ const i18n = {
     tokenHint: "Fill the intake first",
     historyLabel: "Saved snapshots",
     historyHint: "Useful for compare and rollback",
+    questionLabel: "Open questions",
+    questionHint: "Derived from risk and missing context",
     intakeKicker: "Step 1",
     intakeTitle: "Intake and boundary definition",
     toStructure: "Generate structure draft",
@@ -140,11 +153,15 @@ const i18n = {
     moduleLayer: "Module map",
     qaLayer: "Acceptance checklist",
     agentLayer: "Agent handoff notes",
+    executionLayer: "Execution roadmap",
+    questionLayer: "Open questions",
     compareKicker: "Step 3",
     compareTitle: "Strategy compare and gap diagnosis",
     toHistory: "Go to history and export",
     missingTitle: "Missing essentials",
     riskMatrixTitle: "Delivery risk matrix",
+    roadmapTitle: "Auto-generated roadmap",
+    channelTitle: "Handoff channels",
     historyKicker: "Step 4",
     historyTitle: "History, compare, and export",
     saveSnapshot: "Save snapshot",
@@ -157,6 +174,7 @@ const i18n = {
     previewKicker: "Live Output",
     previewTitle: "Pack preview",
     signalTitle: "Context signals",
+    detectedTitle: "Detected signals",
     insightTitle: "Instant guidance",
     steps: [
       { title: "Intake", detail: "Capture goals, constraints, and raw notes" },
@@ -202,6 +220,10 @@ const i18n = {
       "The idea comes from same-day community discussions about AI coding docs, token cost, and handoff quality.",
       "This tool combines requirement clarification, layered docs, and token budgeting in one workspace.",
     ],
+    channelBuilder: "Builder agent",
+    channelReviewer: "Reviewer agent",
+    channelOperator: "Delivery owner",
+    noDetectedSignals: "No strong signals are visible yet. Add stack, file scope, or delivery timing details.",
   },
 };
 
@@ -226,6 +248,8 @@ const defaults = {
       modules: "",
       qa: "",
       agent: "",
+      execution: "",
+      questions: "",
     },
   },
   history: [],
@@ -248,6 +272,8 @@ const sampleDraft = {
     modules: "",
     qa: "",
     agent: "",
+    execution: "",
+    questions: "",
   },
 };
 
@@ -277,18 +303,25 @@ const els = {
   moduleLayer: document.querySelector("#moduleLayer"),
   qaLayer: document.querySelector("#qaLayer"),
   agentLayer: document.querySelector("#agentLayer"),
+  executionLayer: document.querySelector("#executionLayer"),
+  questionLayer: document.querySelector("#questionLayer"),
   scoreValue: document.querySelector("#scoreValue"),
   scoreHint: document.querySelector("#scoreHint"),
   tokenValue: document.querySelector("#tokenValue"),
   tokenHint: document.querySelector("#tokenHint"),
   historyValue: document.querySelector("#historyValue"),
   historyHint: document.querySelector("#historyHint"),
+  questionValue: document.querySelector("#questionValue"),
+  questionHint: document.querySelector("#questionHint"),
   packPreview: document.querySelector("#packPreview"),
   signalBars: document.querySelector("#signalBars"),
+  detectedSignals: document.querySelector("#detectedSignals"),
   insightList: document.querySelector("#insightList"),
   missingList: document.querySelector("#missingList"),
   riskMatrix: document.querySelector("#riskMatrix"),
   presetCards: document.querySelector("#presetCards"),
+  roadmapList: document.querySelector("#roadmapList"),
+  channelList: document.querySelector("#channelList"),
   saveSnapshotBtn: document.querySelector("#saveSnapshotBtn"),
   copyPackBtn: document.querySelector("#copyPackBtn"),
   exportMarkdownBtn: document.querySelector("#exportMarkdownBtn"),
@@ -444,6 +477,116 @@ function toggleModule(label) {
   persistAndRender();
 }
 
+function uniqueStrings(values) {
+  return Array.from(new Set(values.filter(Boolean)));
+}
+
+function extractDetectedSignals(draft) {
+  const notes = [draft.rawNotes, draft.goal, draft.successMetric, draft.constraints.join(" ")].join(" ");
+  const matches = [];
+  const signalGroups = [
+    [/react/gi, "React"],
+    [/vue/gi, "Vue"],
+    [/python|fastapi|django/gi, "Python"],
+    [/java|spring/gi, "Java"],
+    [/chrome extension|browser extension|插件/gi, state.lang === "zh" ? "浏览器插件" : "Browser extension"],
+    [/api|后端|backend/gi, state.lang === "zh" ? "后端接口" : "Backend API"],
+    [/dashboard|仪表盘/gi, state.lang === "zh" ? "仪表盘" : "Dashboard"],
+    [/export|导出/gi, state.lang === "zh" ? "导出能力" : "Export workflow"],
+    [/history|历史/gi, state.lang === "zh" ? "历史记录" : "History tracking"],
+  ];
+
+  signalGroups.forEach(([pattern, label]) => {
+    if (pattern.test(notes)) {
+      matches.push(label);
+    }
+  });
+
+  const fileMatches = notes.match(/[\w./-]+\.(js|ts|tsx|jsx|py|java|md|json|vue|css|html)/gi) || [];
+  fileMatches.slice(0, 4).forEach((item) => matches.push(item));
+
+  const timelineMatches = notes.match(/\d+\s*(天|周|月|days?|weeks?|months?)/gi) || [];
+  timelineMatches.slice(0, 3).forEach((item) => matches.push(item));
+
+  return uniqueStrings(matches);
+}
+
+function buildExecutionRoadmap(draft) {
+  const moduleList = draft.mustHaves.length ? draft.mustHaves : [state.lang === "zh" ? "补齐核心模块" : "Define core modules"];
+  const firstWave = moduleList.slice(0, 2).join(" / ");
+  const secondWave = moduleList.slice(2, 5).join(" / ") || (state.lang === "zh" ? "历史与导出" : "History and export");
+  return state.lang === "zh"
+    ? [
+        {
+          title: "阶段 1：锁边界",
+          detail: `先确认目标人群、成功指标和约束，固定本次只做 ${firstWave}。`
+        },
+        {
+          title: "阶段 2：主流程落地",
+          detail: `围绕 ${firstWave} 做最短可用链路，避免先做边角功能。`
+        },
+        {
+          title: "阶段 3：补协作能力",
+          detail: `补上 ${secondWave}，让项目具备历史、比较或导出能力。`
+        },
+        {
+          title: "阶段 4：交付与验收",
+          detail: `按 ${draft.successMetric || "可衡量结果"} 回看，并输出 handoff 与验收说明。`
+        }
+      ]
+    : [
+        {
+          title: "Phase 1: lock the boundary",
+          detail: `Confirm audience, success metric, and constraints, then limit the scope to ${firstWave}.`
+        },
+        {
+          title: "Phase 2: ship the core flow",
+          detail: `Build the shortest usable path around ${firstWave} before polishing extras.`
+        },
+        {
+          title: "Phase 3: add collaboration support",
+          detail: `Add ${secondWave} so the project carries history, compare, or export strength.`
+        },
+        {
+          title: "Phase 4: handoff and acceptance",
+          detail: `Review against ${draft.successMetric || "a measurable outcome"} and output handoff plus QA notes.`
+        }
+      ];
+}
+
+function buildChannelCards(draft, analysis) {
+  const missingLead = analysis.missing[0] || t("missingFallback");
+  return state.lang === "zh"
+    ? [
+        {
+          title: t("channelBuilder"),
+          detail: `重点读取使命简报与模块地图，先完成 ${draft.mustHaves.slice(0, 3).join(" / ") || "主流程"}。`
+        },
+        {
+          title: t("channelReviewer"),
+          detail: `重点检查成功指标、交付风险和“${missingLead}”是否已经被补齐。`
+        },
+        {
+          title: t("channelOperator"),
+          detail: `负责导出 Markdown、保存快照，并把执行路线图同步给下一位协作者。`
+        }
+      ]
+    : [
+        {
+          title: t("channelBuilder"),
+          detail: `Read the mission brief and module map first, then build ${draft.mustHaves.slice(0, 3).join(" / ") || "the core flow"}.`
+        },
+        {
+          title: t("channelReviewer"),
+          detail: `Check the success metric, delivery risk, and whether "${missingLead}" has been resolved.`
+        },
+        {
+          title: t("channelOperator"),
+          detail: `Export Markdown, save a snapshot, and pass the roadmap to the next collaborator.`
+        }
+      ];
+}
+
 function analyzeDraft() {
   const { draft } = state;
   const filledFields = [
@@ -468,6 +611,14 @@ function analyzeDraft() {
   if (draft.mustHaves.length < 3) missing.push(state.lang === "zh" ? "关键模块少于 3 个，工作流可能太薄。" : "Fewer than 3 key modules are selected, so the workflow may stay too thin.");
   if (draft.constraints.length === 0) missing.push(state.lang === "zh" ? "没有约束条件，容易让执行发散。" : "There are no constraints, which may let execution drift.");
   if (notesWords < 25) missing.push(state.lang === "zh" ? "原始需求太短，建议补上真实场景和限制。" : "The raw notes are too short. Add real scenarios and constraints.");
+
+  const questions = [];
+  if (!draft.audience.trim()) questions.push(state.lang === "zh" ? "目标人群是谁，最先服务哪类用户？" : "Who is the target audience and who should be served first?");
+  if (!draft.successMetric.trim()) questions.push(state.lang === "zh" ? "这次交付成功的可衡量标准是什么？" : "What measurable outcome defines success for this delivery?");
+  if (draft.mustHaves.length > 4) questions.push(state.lang === "zh" ? "如果时间不够，哪些模块可以延后？" : "If time gets tight, which modules can be delayed?");
+  if (draft.constraints.length === 0) questions.push(state.lang === "zh" ? "有哪些不能碰的约束，例如技术、时间或部署边界？" : "Which hard constraints matter, such as stack, timeline, or deployment boundaries?");
+  if (draft.urgency >= 4) questions.push(state.lang === "zh" ? "当前是否需要拆成里程碑交付，避免一次性做太满？" : "Should this be split into milestones to avoid overcommitting?");
+  if (notesWords < 25) questions.push(state.lang === "zh" ? "能否补一段真实使用场景或失败案例？" : "Can you add a real usage scenario or failure case?");
 
   const baseTokens = Math.max(260, notesWords * 3 + draft.mustHaves.length * 70 + draft.constraints.length * 30);
   const presets = {
@@ -503,7 +654,10 @@ function analyzeDraft() {
       value: Math.min(100, draft.constraints.length * 18),
     },
   ];
-  return { score, missing, presets, riskSeries, signals };
+  const detectedSignals = extractDetectedSignals(draft);
+  const roadmap = buildExecutionRoadmap(draft);
+  const channels = buildChannelCards(draft, { missing });
+  return { score, missing, questions, presets, riskSeries, signals, detectedSignals, roadmap, channels };
 }
 
 function generatePack() {
@@ -549,6 +703,14 @@ function generatePack() {
       state.lang === "zh"
         ? `交接重点：\n- 先阅读使命简报，再锁定关键模块。\n- 不要新增超出目标的花哨功能。\n- 先完成主流程，再补边缘体验。\n- 若 token 预算紧张，优先保留 brief、模块地图、验收清单。\n\n原始需求摘要：\n${draft.rawNotes || "待补充原始需求"}`
         : `Handoff priorities:\n- Read the mission brief first, then lock the key modules.\n- Avoid feature creep beyond the stated outcome.\n- Finish the core flow before polishing edge cases.\n- If token budget is tight, keep the brief, module map, and QA list first.\n\nRaw request summary:\n${draft.rawNotes || "Add raw notes here."}`,
+    execution:
+      state.lang === "zh"
+        ? analysis.roadmap.map((item) => `- ${item.title}：${item.detail}`).join("\n")
+        : analysis.roadmap.map((item) => `- ${item.title}: ${item.detail}`).join("\n"),
+    questions:
+      state.lang === "zh"
+        ? (analysis.questions.length ? analysis.questions : [t("missingFallback")]).map((item) => `- ${item}`).join("\n")
+        : (analysis.questions.length ? analysis.questions : [t("missingFallback")]).map((item) => `- ${item}`).join("\n"),
   };
 
   return {
@@ -556,6 +718,8 @@ function generatePack() {
     modules: state.draft.overrides.modules || generated.modules,
     qa: state.draft.overrides.qa || generated.qa,
     agent: state.draft.overrides.agent || generated.agent,
+    execution: state.draft.overrides.execution || generated.execution,
+    questions: state.draft.overrides.questions || generated.questions,
   };
 }
 
@@ -627,6 +791,8 @@ function renderPack() {
   els.moduleLayer.value = pack.modules;
   els.qaLayer.value = pack.qa;
   els.agentLayer.value = pack.agent;
+  els.executionLayer.value = pack.execution;
+  els.questionLayer.value = pack.questions;
 
   els.scoreValue.textContent = `${analysis.score}%`;
   els.scoreHint.textContent =
@@ -652,6 +818,7 @@ function renderPack() {
           ? "适合复杂交接与多人协作"
           : "Best for complex handoff and multi-role collaboration";
   els.historyValue.textContent = String(state.history.length);
+  els.questionValue.textContent = String(analysis.questions.length);
 
   renderPresetRow(analysis);
 
@@ -679,6 +846,34 @@ function renderPack() {
       <div class="signal-track"><div class="signal-fill" style="width:${signal.value}%"></div></div>
     `;
     els.signalBars.appendChild(row);
+  });
+
+  els.detectedSignals.innerHTML = "";
+  const detectedSignals = analysis.detectedSignals.length ? analysis.detectedSignals : [t("noDetectedSignals")];
+  detectedSignals.forEach((item) => {
+    const row = document.createElement("article");
+    row.innerHTML = `<strong>${item}</strong>`;
+    els.detectedSignals.appendChild(row);
+  });
+
+  els.roadmapList.innerHTML = "";
+  analysis.roadmap.forEach((item) => {
+    const row = document.createElement("article");
+    row.innerHTML = `
+      <header><strong>${item.title}</strong></header>
+      <p>${item.detail}</p>
+    `;
+    els.roadmapList.appendChild(row);
+  });
+
+  els.channelList.innerHTML = "";
+  analysis.channels.forEach((item) => {
+    const row = document.createElement("article");
+    row.innerHTML = `
+      <header><strong>${item.title}</strong></header>
+      <p>${item.detail}</p>
+    `;
+    els.channelList.appendChild(row);
   });
 
   els.packPreview.textContent = buildMarkdown(pack, analysis);
@@ -717,6 +912,12 @@ ${pack.qa}
 
 ## ${state.lang === "zh" ? "智能体交接" : "Agent Handoff"}
 ${pack.agent}
+
+## ${state.lang === "zh" ? "执行路线图" : "Execution Roadmap"}
+${pack.execution}
+
+## ${state.lang === "zh" ? "待澄清问题" : "Open Questions"}
+${pack.questions}
 
 ## ${t("sourceBlockTitle")}
 ${sources}
@@ -872,6 +1073,8 @@ function attachListeners() {
     ["moduleLayer", "modules"],
     ["qaLayer", "qa"],
     ["agentLayer", "agent"],
+    ["executionLayer", "execution"],
+    ["questionLayer", "questions"],
   ].forEach(([elementKey, field]) => {
     els[elementKey].addEventListener("input", (event) => {
       state.draft.overrides[field] = event.target.value;
