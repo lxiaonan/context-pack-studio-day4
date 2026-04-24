@@ -30,6 +30,10 @@ Context Pack Studio 是一个面向 AI 编程、Vibe Coding 和需求交接场�
 
 ![演示 GIF](./docs/demo.gif)
 
+### 小白使用文档
+
+- [详细小白使用文档（中英双语）](./docs/BEGINNER-GUIDE.md)
+
 ### 功能
 
 - 多步骤需求录入：填写项目目标、人群、成功指标、原始需求、关键模块和约束条件。
@@ -84,6 +88,10 @@ These same-day discussions point to the same problem: specs get longer, context 
 ![Project screenshot](./docs/screenshot.png)
 
 ![Demo GIF](./docs/demo.gif)
+
+### Beginner Guide
+
+- [Detailed beginner guide in Chinese and English](./docs/BEGINNER-GUIDE.md)
 
 ### Features
 
